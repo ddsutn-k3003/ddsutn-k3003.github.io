@@ -29,19 +29,22 @@ const cron = parseCronograma(read('data/cronograma.csv'))
 const hoy = hoyISO()
 
 /* ---------- Fuentes ---------- */
+// Las mismas que las diapositivas y la portada de clases (ddsutn-k3003/clases, scripts/site.mjs).
+// [paquete, familia, peso, archivo]. IBM Plex Mono no es variable: vive en @fontsource/ y va por peso.
 const FUENTES = [
-  ['fraunces', 'Fraunces', 'fraunces-latin-wght-normal.woff2'],
-  ['inter', 'Inter', 'inter-latin-wght-normal.woff2'],
-  ['jetbrains-mono', 'JetBrains Mono', 'jetbrains-mono-latin-wght-normal.woff2'],
-  ['caveat', 'Caveat', 'caveat-latin-wght-normal.woff2'],
+  ['@fontsource-variable/sora', 'Sora', '100 800', 'sora-latin-wght-normal.woff2'],
+  ['@fontsource-variable/ibm-plex-sans', 'IBM Plex Sans', '100 700', 'ibm-plex-sans-latin-wght-normal.woff2'],
+  ['@fontsource/ibm-plex-mono', 'IBM Plex Mono', '400', 'ibm-plex-mono-latin-400-normal.woff2'],
+  ['@fontsource/ibm-plex-mono', 'IBM Plex Mono', '600', 'ibm-plex-mono-latin-600-normal.woff2'],
+  ['@fontsource-variable/caveat', 'Caveat', '400 700', 'caveat-latin-wght-normal.woff2'],
 ]
-const fuentePath = (pkg, file) => join(ROOT, 'node_modules', '@fontsource-variable', pkg, 'files', file)
+const fuentePath = (pkg, file) => join(ROOT, 'node_modules', pkg, 'files', file)
 function fontFaces() {
-  return FUENTES.map(([pkg, family, file]) => {
+  return FUENTES.map(([pkg, family, weight, file]) => {
     const src = single
       ? `data:font/woff2;base64,${readFileSync(fuentePath(pkg, file)).toString('base64')}`
       : `fonts/${file}`
-    return `@font-face{font-family:'${family}';font-style:normal;font-weight:200 900;font-display:swap;src:url('${src}') format('woff2')}`
+    return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url('${src}') format('woff2')}`
   }).join('\n')
 }
 
@@ -94,16 +97,18 @@ function bloque(b, i) {
 }
 
 // Una tarjeta por presentación. La primera de cada clase lleva el ancla #clase-CNN (la usan los chips del roadmap).
+// Misma forma que las cards de la portada de clases: código en mono rojo, título y botones en píldora.
 function tarjetaPresentacion(p, i) {
   const url = (x) => `${clasesBase}${x}`
-  const chip = (txt, x) => `<a class="chip" href="${esc(url(x))}">${esc(txt)}</a>`
+  const boton = (txt, x, principal = false) => `<a${principal ? ' class="main"' : ''} href="${esc(url(x))}">${esc(txt)}</a>`
   const cnn = `C${String(p.clase).padStart(2, '0')}`
   const primera = presentaciones.findIndex((x) => x.clase === p.clase) === i
-  const filas = [`<div class="fila"><dt>Diapositivas</dt><dd>${chip('Abrir', p.slides)}${p.pdf ? chip('PDF', p.pdf) : ''}</dd></div>`]
-  if (p.apunte) filas.push(`<div class="fila"><dt>Apunte</dt><dd>${chip('PDF', p.apunte)}</dd></div>`)
-  if (p.practica) filas.push(`<div class="fila"><dt>Práctica</dt><dd>${chip('PDF', p.practica)}</dd></div>`)
+  const botones = [boton('Diapositivas', p.slides, true)]
+  if (p.apunte) botones.push(boton('Apunte', p.apunte))
+  if (p.practica) botones.push(boton('Práctica', p.practica))
+  if (p.pdf) botones.push(boton('PDF', p.pdf))
   const meta = [`Clase ${p.clase}`, p.fecha ? dd(p.fecha) : '', p.codigo ?? ''].filter(Boolean).join(' · ')
-  return `<article class="card rv"${primera ? ` id="clase-${esc(cnn)}"` : ''}><span class="num">${esc(meta)}</span><h3>${esc(p.title)}</h3><dl>${filas.join('')}</dl></article>`
+  return `<article class="card rv"${primera ? ` id="clase-${esc(cnn)}"` : ''}><span class="cod">${esc(meta)}</span><h3>${esc(p.title)}</h3><div class="links">${botones.join('')}</div></article>`
 }
 
 function apunte(a) {
@@ -117,6 +122,12 @@ function enlace(l) {
   return l.url
     ? `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b><span>${esc(l.d)}</span><i>↗</i></a></li>`
     : `<li><div class="lnk off"><b>${esc(l.t)}</b><span>${esc(l.d)}</span><i>a definir</i></div></li>`
+}
+
+// Título con la última palabra en rojo (como la portada de clases).
+const conRojo = (s) => {
+  const i = s.lastIndexOf(' ')
+  return i < 0 ? `<span class="r">${esc(s)}</span>` : `${esc(s.slice(0, i))} <span class="r">${esc(s.slice(i + 1))}</span>`
 }
 
 const secHead = (k, titulo, lede) =>
@@ -139,12 +150,12 @@ const pagina_ = (id) => PAGINAS.find((p) => p.id === id)
 const hrefDe = (p) => (single ? `#${p.id}` : p.href)
 
 const cabecera = (actual) => `<header class="top"><div class="wrap">
-  <a class="brand" href="${single ? '#inicio' : '/'}" aria-label="Inicio"><b>DDSI</b><span>k3003</span></a>
+  <a class="brand" href="${single ? '#inicio' : '/'}" aria-label="Inicio"><b>DDSI</b><span>K3003</span></a>
   <nav class="nav" aria-label="Secciones">${PAGINAS.map((p) => `<a href="${hrefDe(p)}" aria-current="${p.id === actual ? 'page' : 'false'}">${p.t}</a>`).join('')}</nav>
 </div></header>`
 
 const encabezadoPagina = (k, titulo, lede) =>
-  `<section class="pagehead"><div class="wrap"><p class="k">&gt; ${k}<span class="cur"></span></p><h1 class="h1s">${titulo}</h1>${lede ? `<p class="lede">${lede}</p>` : ''}</div></section>`
+  `<section class="pagehead"><div class="wrap"><p class="sig">&gt; ddsi --${k}</p><h1 class="h1s">${titulo}</h1>${lede ? `<p class="lede">${lede}</p>` : ''}</div></section>`
 
 const tarjetaPagina = (p, titulo, desc, cta) =>
   `<a class="doc rv" href="${hrefDe(p)}"><p class="tag">Sección del sitio</p><h3>${titulo}</h3><p>${desc}</p><span class="btn btn-s">${cta} <span class="arr">→</span></span></a>`
@@ -153,7 +164,7 @@ const paginaInicio = () => `<main id="main-inicio">
 <section class="hero"><div class="wrap">
   <div>
     <p class="sig">&gt; ddsi --curso k3003<span class="cur"></span></p>
-    <h1>${esc(curso.nombre)}</h1>
+    <h1>${conRojo(curso.nombre)}</h1>
     <p class="sub">Todo el material del curso en un solo lugar: cronograma, clases, TPA, parciales y apuntes.</p>
     <p class="meta">${esc(curso.codigo)} · ${esc(curso.turno)} · ${esc(curso.facultad)} · ${esc(curso.anio)}</p>
     <div class="cta">
@@ -189,8 +200,8 @@ const paginaInicio = () => `<main id="main-inicio">
 </main>`
 
 const paginaRoadmap = () => `<main id="main-roadmap">
-${encabezadoPagina('roadmap', 'Roadmap y clases', 'Los temas del curso agrupados por bloque y, más abajo, las clases ya disponibles.')}
-<section class="sec" id="roadmap" style="padding-top:0"><div class="wrap">
+${encabezadoPagina('roadmap', 'Roadmap y <span class="r">clases</span>', 'Los temas del curso agrupados por bloque y, más abajo, las clases ya disponibles.')}
+<section class="sec" id="roadmap"><div class="wrap">
   <div class="road">${roadmap.bloques.map((b, i) => bloque(b, i + 1)).join('')}</div>
   <p class="road-nota">${esc(roadmap.nota)}</p>
 </div></section>
@@ -198,15 +209,15 @@ ${encabezadoPagina('roadmap', 'Roadmap y clases', 'Los temas del curso agrupados
   ${secHead('clases', 'Clases', 'Cada clase tiene una o más presentaciones, una por tema del cronograma, con sus diapositivas y su apunte. Están en el orden en que se dictan.')}
   <div class="sec-body cards">
     ${presentaciones.map(tarjetaPresentacion).join('')}
-    <article class="card fantasma rv"><span class="num">Próximamente</span><p>Las demás presentaciones se suman a medida que avanza la cursada.</p></article>
+    <article class="card fantasma rv"><span class="cod">Próximamente</span><p>Las demás presentaciones se suman a medida que avanza la cursada.</p></article>
   </div>
   <p class="mas"><a href="${esc(clasesBase)}">Ver el índice completo de clases →</a></p>
 </div></section>
 </main>`
 
 const paginaApuntes = () => `<main id="main-apuntes">
-${encabezadoPagina('apuntes', 'Apuntes teóricos', 'Documentos de la cátedra para estudiar cada tema con calma.')}
-<section class="sec" style="padding-top:0"><div class="wrap">
+${encabezadoPagina('apuntes', 'Apuntes <span class="r">teóricos</span>', 'Documentos de la cátedra para estudiar cada tema con calma.')}
+<section class="sec"><div class="wrap">
   <div class="apuntes">${apuntes.apuntes.map(apunte).join('')}</div>
   <p class="nota-sec">${esc(apuntes.nota)}</p>
 </div></section>
@@ -256,9 +267,9 @@ const paginaTpa = () => {
     return entrega(d, t, futura)
   })
   return `<main id="main-tpa">
-${encabezadoPagina('tpa', 'Trabajo Práctico Anual', esc(tpa.intro))}
-<section class="sec" style="padding-top:0"><div class="wrap">
-  <div class="etapas">${tpa.etapas.map((e, i) => `<article class="etapa rv"><span class="num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.desc)}</p></article>`).join('')}</div>
+${encabezadoPagina('tpa', 'Trabajo Práctico <span class="r">Anual</span>', esc(tpa.intro))}
+<section class="sec"><div class="wrap">
+  <div class="etapas">${tpa.etapas.map((e, i) => `<article class="etapa rv"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.desc)}</p></article>`).join('')}</div>
 </div></section>
 <section class="sec band" id="entregas"><div class="wrap">
   ${secHead('entregas', 'Entregas', 'Las fechas salen del cronograma, así que siempre están al día.')}
@@ -343,8 +354,8 @@ function panelParcial(p, abierto) {
 const paginaParciales = () => {
   const ps = parcialesData.parciales
   return `<main id="main-parciales">
-${encabezadoPagina('parciales', 'Prepará los parciales', 'Todo junto: clases y temas, parciales anteriores, errores frecuentes y ejercicios para autocorregirte.')}
-<section class="sec" style="padding-top:0"><div class="wrap">
+${encabezadoPagina('parciales', 'Prepará los <span class="r">parciales</span>', 'Todo junto: clases y temas, parciales anteriores, errores frecuentes y ejercicios para autocorregirte.')}
+<section class="sec"><div class="wrap">
   <div class="tabs" role="tablist" aria-label="Parcial">${ps.map((p, i) => `<button type="button" role="tab" class="tab" data-tab="${p.id}" id="tab-${p.id}" aria-controls="parcial-${p.id}" aria-selected="${i === 0}"><b>${esc(p.corto)}</b><span>${esc(diaParcial[p.id] ? fechaCorta(diaParcial[p.id]) : '')}</span></button>`).join('')}</div>
   <div class="panels">${ps.map((p, i) => panelParcial(p, i === 0)).join('')}</div>
   <p class="nota-sec">${esc(parcialesData.nota)}</p>
@@ -354,8 +365,8 @@ ${encabezadoPagina('parciales', 'Prepará los parciales', 'Todo junto: clases y 
 
 const miniatura = (opts) => svgEstatico({ ...opts, clase: 'm-mini' })
 const paginaMascota = () => `<main id="main-mascota">
-${encabezadoPagina('mascota', 'Mascota (borrador)', 'Probá formas, expresiones y animaciones para elegir el estilo. Esta página no está en el menú.')}
-<section class="sec" style="padding-top:0"><div class="wrap lab">
+${encabezadoPagina('mascota', '<span class="r">Mascota</span> (borrador)', 'Probá formas, expresiones y animaciones para elegir el estilo. Esta página no está en el menú.')}
+<section class="sec"><div class="wrap lab">
   <div class="lab-prev">
     <div class="lab-stage" id="lab-stage"><div class="m-trail">${'<i></i>'.repeat(6)}</div><div class="m-demo" id="mascota-demo">${svgEstatico()}</div></div>
     <div class="lab-acciones">
@@ -375,7 +386,7 @@ ${encabezadoPagina('mascota', 'Mascota (borrador)', 'Probá formas, expresiones 
 
 const pie = () => `<footer class="foot"><div class="wrap">
   <div>
-    <p class="sig">&gt; ddsi --exit 0<span class="cur"></span></p>
+    <p class="sig">&gt; ddsi --exit 0</p>
     <h2>Cátedra de Diseño de Sistemas de Información</h2>
     <p>${esc(curso.facultad)} · Curso ${esc(curso.codigo)} · ${esc(curso.turno)}</p>
   </div>
@@ -428,8 +439,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   writeFileSync(join(out, 'index.html'), frag)
 } else {
   mkdirSync(join(out, 'fonts'), { recursive: true })
-  for (const [pkg, , file] of FUENTES) copyFileSync(fuentePath(pkg, file), join(out, 'fonts', file))
-    writeFileSync(join(out, 'styles.css'), CSS)
+  for (const [pkg, , , file] of FUENTES) copyFileSync(fuentePath(pkg, file), join(out, 'fonts', file))
+  writeFileSync(join(out, 'styles.css'), CSS)
   writeFileSync(join(out, 'main.js'), JS)
   writeFileSync(join(out, 'favicon.svg'), faviconSvg())
   writeFileSync(join(out, '.nojekyll'), '')
@@ -450,8 +461,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   armar('mascota', paginaMascota(), 'mascota', `Mascota (borrador) · ${TITULO}`, false)
   const cuatrocientosCuatro = `${cabecera('')}
 <main class="wrap centro" style="padding-block:72px;text-align:center">
-  <p class="sig">&gt; error 404<span class="cur"></span></p>
-  <h1 style="font-size:clamp(34px,5vw,54px)">Esta página no existe</h1>
+  <p class="sig">&gt; ddsi --404<span class="cur"></span></p>
+  <h1 class="h1s">Esta página <span class="r">no existe</span></h1>
   <p class="sub" style="margin-inline:auto">Puede que el link esté mal o que el contenido haya cambiado de lugar.</p>
   <p style="margin-top:28px"><a class="btn btn-p" href="/">Volver al inicio <span class="arr">→</span></a></p>
 </main>`

@@ -33,7 +33,9 @@ export const OJOS = {
 
 export const NOMBRES_FORMAS = { guijarro: 'Guijarro', circulo: 'Círculo', cuadrado: 'Cuadrado', capsula: 'Cápsula' }
 export const NOMBRES_EXPRESIONES = { atenta: 'Atenta', feliz: 'Feliz', sorprendida: 'Sorprendida', dormida: 'Dormida', guino: 'Guiño', curiosa: 'Curiosa' }
-export const COLORES = { rojo: '#b4182d', bordo: '#6d1327', tinta: '#1b1b1d', rosa: '#e58a98' }
+// Los de la paleta de la cátedra (tokens --rojo y --ink); los ojos van en papel (--paper).
+export const COLORES = { rojo: '#b4182d', tinta: '#14120e' }
+const PAPEL = '#f3efe6'
 
 export function cuerpoDe(estado, forma) {
   if (estado === 'puntos') return PUNTOS
@@ -92,7 +94,7 @@ export function ojosDe(v, mirar = { x: 0, y: 0 }) {
 }
 
 /* SVG estático (para el HTML inicial, las miniaturas y el favicon). */
-export function svgEstatico({ estado = 'mancha', forma = 'guijarro', expresion = 'atenta', color = COLORES.rojo, clase = 'm-svg', ojo = '#fbe9eb' } = {}) {
+export function svgEstatico({ estado = 'mancha', forma = 'guijarro', expresion = 'atenta', color = COLORES.rojo, clase = 'm-svg', ojo = PAPEL } = {}) {
   const v = vectorDe(estado, forma, expresion)
   const d = caminosDe(v)
   const op = opacidadesDe(v)
