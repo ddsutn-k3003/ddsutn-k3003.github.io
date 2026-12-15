@@ -1,7 +1,148 @@
 {
-  "generated": "2026-10-13T00:00:00.000Z",
-  "classes": [
-    { "id": "C01-uml", "num": "C01", "title": "UML y Diagramas de Dominio", "variantOf": null, "slides": "C01-uml/", "apunte": "C01-uml/apunte.pdf", "pdf": "C01-uml/diapositivas.pdf" },
-    { "id": "C01-uml-v2", "num": "C01", "title": "UML y Diagramas de Dominio", "variantOf": "C01-uml", "slides": "C01-uml-v2/", "apunte": "C01-uml-v2/apunte.pdf", "pdf": "C01-uml-v2/diapositivas.pdf" }
+  "generated": "2026-12-15T17:51:38.071Z",
+  "anio": 2027,
+  "presentaciones": [
+    {
+      "id": "presentacion-de-la-cursada",
+      "clase": 1,
+      "fecha": "2027-03-27",
+      "modalidad": null,
+      "orden": 1,
+      "codigo": null,
+      "title": "Presentación de la cursada",
+      "slides": "presentacion-de-la-cursada/",
+      "apunte": "presentacion-de-la-cursada/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "conceptos-basicos",
+      "clase": 1,
+      "fecha": "2027-03-27",
+      "modalidad": null,
+      "orden": 2,
+      "codigo": "T1",
+      "title": "Conceptos básicos",
+      "slides": "conceptos-basicos/",
+      "apunte": "conceptos-basicos/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "unified-modeling-language",
+      "clase": 1,
+      "fecha": "2027-03-27",
+      "modalidad": null,
+      "orden": 3,
+      "codigo": "T2",
+      "title": "Unified Modeling Language",
+      "slides": "unified-modeling-language/",
+      "apunte": "unified-modeling-language/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "patrones-de-diseno-1",
+      "clase": 2,
+      "fecha": "2027-04-03",
+      "modalidad": "virtual",
+      "orden": 1,
+      "codigo": "T3",
+      "title": "Patrones de diseño 1",
+      "slides": "patrones-de-diseno-1/",
+      "apunte": "patrones-de-diseno-1/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "diseno-por-capas-1",
+      "clase": 3,
+      "fecha": "2027-04-10",
+      "modalidad": null,
+      "orden": 1,
+      "codigo": "T4",
+      "title": "Diseño por capas 1",
+      "slides": "diseno-por-capas-1/",
+      "apunte": "diseno-por-capas-1/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "atributos-de-calidad",
+      "clase": 3,
+      "fecha": "2027-04-10",
+      "modalidad": null,
+      "orden": 2,
+      "codigo": "T5",
+      "title": "Atributos de calidad",
+      "slides": "atributos-de-calidad/",
+      "apunte": "atributos-de-calidad/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "diseno-por-capas-2",
+      "clase": 4,
+      "fecha": "2027-04-17",
+      "modalidad": null,
+      "orden": 1,
+      "codigo": "T6",
+      "title": "Diseño por capas 2",
+      "slides": "diseno-por-capas-2/",
+      "apunte": "diseno-por-capas-2/apunte.pdf",
+      "practica": null,
+      "pdf": null
+    },
+    {
+      "id": "arquitecturas-de-software",
+      "clase": 4,
+      "fecha": "2027-04-17",
+      "modalidad": null,
+      "orden": 2,
+      "codigo": "T7",
+      "title": "Arquitecturas de software",
+      "slides": "arquitecturas-de-software/",
+      "apunte": "arquitecturas-de-software/apunte.pdf",
+      "practica": "arquitecturas-de-software/practica.pdf",
+      "pdf": null
+    }
+  ],
+  "clases": [
+    {
+      "clase": 1,
+      "fecha": "2027-03-27",
+      "modalidad": null,
+      "presentaciones": [
+        "presentacion-de-la-cursada",
+        "conceptos-basicos",
+        "unified-modeling-language"
+      ]
+    },
+    {
+      "clase": 2,
+      "fecha": "2027-04-03",
+      "modalidad": "virtual",
+      "presentaciones": [
+        "patrones-de-diseno-1"
+      ]
+    },
+    {
+      "clase": 3,
+      "fecha": "2027-04-10",
+      "modalidad": null,
+      "presentaciones": [
+        "diseno-por-capas-1",
+        "atributos-de-calidad"
+      ]
+    },
+    {
+      "clase": 4,
+      "fecha": "2027-04-17",
+      "modalidad": null,
+      "presentaciones": [
+        "diseno-por-capas-2",
+        "arquitecturas-de-software"
+      ]
+    }
   ]
 }

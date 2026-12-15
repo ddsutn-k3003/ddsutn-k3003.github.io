@@ -15,7 +15,7 @@ Sitio estático de la cátedra de Diseño de Sistemas de Información (UTN FRBA)
 | PDF u otros archivos propios | carpeta `public/` (se copia tal cual; por ejemplo `public/parciales/2026-primer-parcial.pdf` se abre en `/parciales/2026-primer-parcial.pdf`) |
 | Apuntes teóricos | `data/apuntes.json` |
 | Links de utilidad | `data/links.json` |
-| Clases publicadas | Salen del repo `clases` (`/clases/classes.json`). Copia de respaldo en `data/classes.json` |
+| Clases publicadas | Salen del repo `clases` (`/clases/classes.json`): una tarjeta por presentación, en el orden de las clases. Copia de respaldo en `data/classes.json` |
 
 Un link vacío (`"url": ""`) se muestra como "a definir".
 

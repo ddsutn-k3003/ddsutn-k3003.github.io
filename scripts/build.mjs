@@ -23,7 +23,8 @@ const apuntes = json('data/apuntes.json')
 const links = json('data/links.json')
 const tpa = json('data/tpa.json')
 const parcialesData = json('data/parciales.json')
-const clases = json('data/classes.json').classes
+// Manifiesto del repo de clases: una entrada por presentación (tema), en el orden de las clases.
+const presentaciones = json('data/classes.json').presentaciones ?? []
 const cron = parseCronograma(read('data/cronograma.csv'))
 const hoy = hoyISO()
 
@@ -92,30 +93,17 @@ function bloque(b, i) {
 </div>`
 }
 
-function tarjetaClase(num) {
-  const grupo = clases.filter((c) => c.num === num)
-  const base = grupo.find((c) => !c.variantOf) ?? grupo[0]
-  const variantes = grupo.filter((c) => c !== base)
-  const url = (p) => `${clasesBase}${p}`
-  const chip = (txt, p) => `<a class="chip" href="${esc(url(p))}">${esc(txt)}</a>`
-  const filas = []
-  filas.push(
-    `<div class="fila"><dt>Diapositivas</dt><dd>${
-      variantes.length
-        ? chip('Versión actual', base.slides) + variantes.map((v) => chip('Versión nueva', v.slides)).join('')
-        : chip('Abrir', base.slides)
-    }</dd></div>`,
-  )
-  if (base.apunte) filas.push(`<div class="fila"><dt>Apunte</dt><dd>${chip('PDF', base.apunte)}</dd></div>`)
-  const pdfs = grupo.filter((c) => c.pdf)
-  if (pdfs.length) {
-    filas.push(
-      `<div class="fila"><dt>Diapositivas en PDF</dt><dd>${pdfs
-        .map((c) => chip(c.variantOf ? 'Versión nueva' : variantes.length ? 'Versión actual' : 'PDF', c.pdf))
-        .join('')}</dd></div>`,
-    )
-  }
-  return `<article class="card rv" id="clase-${esc(num)}"><span class="num">${esc(num)}</span><h3>${esc(base.title)}</h3><dl>${filas.join('')}</dl></article>`
+// Una tarjeta por presentación. La primera de cada clase lleva el ancla #clase-CNN (la usan los chips del roadmap).
+function tarjetaPresentacion(p, i) {
+  const url = (x) => `${clasesBase}${x}`
+  const chip = (txt, x) => `<a class="chip" href="${esc(url(x))}">${esc(txt)}</a>`
+  const cnn = `C${String(p.clase).padStart(2, '0')}`
+  const primera = presentaciones.findIndex((x) => x.clase === p.clase) === i
+  const filas = [`<div class="fila"><dt>Diapositivas</dt><dd>${chip('Abrir', p.slides)}${p.pdf ? chip('PDF', p.pdf) : ''}</dd></div>`]
+  if (p.apunte) filas.push(`<div class="fila"><dt>Apunte</dt><dd>${chip('PDF', p.apunte)}</dd></div>`)
+  if (p.practica) filas.push(`<div class="fila"><dt>Práctica</dt><dd>${chip('PDF', p.practica)}</dd></div>`)
+  const meta = [`Clase ${p.clase}`, p.fecha ? dd(p.fecha) : '', p.codigo ?? ''].filter(Boolean).join(' · ')
+  return `<article class="card rv"${primera ? ` id="clase-${esc(cnn)}"` : ''}><span class="num">${esc(meta)}</span><h3>${esc(p.title)}</h3><dl>${filas.join('')}</dl></article>`
 }
 
 function apunte(a) {
@@ -134,7 +122,6 @@ function enlace(l) {
 const secHead = (k, titulo, lede) =>
   `<p class="k">&gt; ${k}</p><h2 class="h2">${titulo}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}`
 
-const numClases = [...new Set(clases.map((c) => c.num))].sort()
 const cronUrl = curso.documentos[0].url
 
 /* ---------- Páginas ---------- */
@@ -208,10 +195,10 @@ ${encabezadoPagina('roadmap', 'Roadmap y clases', 'Los temas del curso agrupados
   <p class="road-nota">${esc(roadmap.nota)}</p>
 </div></section>
 <section class="sec band" id="clases"><div class="wrap">
-  ${secHead('clases', 'Clases', 'Diapositivas y apunte de cada clase, en el orden en que se dictan.')}
+  ${secHead('clases', 'Clases', 'Cada clase tiene una o más presentaciones, una por tema del cronograma, con sus diapositivas y su apunte. Están en el orden en que se dictan.')}
   <div class="sec-body cards">
-    ${numClases.map(tarjetaClase).join('')}
-    <article class="card fantasma rv"><span class="num">Próximamente</span><p>Las demás clases se suman a medida que se pasan a este formato.</p></article>
+    ${presentaciones.map(tarjetaPresentacion).join('')}
+    <article class="card fantasma rv"><span class="num">Próximamente</span><p>Las demás presentaciones se suman a medida que avanza la cursada.</p></article>
   </div>
   <p class="mas"><a href="${esc(clasesBase)}">Ver el índice completo de clases →</a></p>
 </div></section>
@@ -470,4 +457,4 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </main>`
   writeFileSync(join(out, '404.html'), pagina(cuatrocientosCuatro, { css, js: '', titulo: 'Página no encontrada · DDSI K3003' }))
 }
-console.log(`Listo: ${out} (${cron.dias.length} fechas del cronograma, ${numClases.length} clase/s)`)
+console.log(`Listo: ${out} (${cron.dias.length} fechas del cronograma, ${presentaciones.length} presentación/es)`)

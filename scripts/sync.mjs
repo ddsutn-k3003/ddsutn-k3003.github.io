@@ -26,4 +26,4 @@ async function traer(nombre, url, valido, destino) {
 }
 
 await traer('cronograma', CSV_URL, (t) => /Fecha/.test(t) && t.split('\n').length > 10, 'data/cronograma.csv')
-await traer('clases', CLASSES_URL, (t) => { try { return Array.isArray(JSON.parse(t).classes) } catch { return false } }, 'data/classes.json')
+await traer('clases', CLASSES_URL, (t) => { try { return Array.isArray(JSON.parse(t).presentaciones) } catch { return false } }, 'data/classes.json')
